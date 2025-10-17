@@ -1,0 +1,88 @@
+import os
+import shutil
+
+# --- Configuration ---
+# The path to the directory you want to organize.
+
+TARGET_DIRECTORY = "Downloads"
+
+# A dictionary that maps file extensions to their destination folder names.
+# You can easily add more mappings here.
+FILE_TYPE_MAPPINGS = {
+    ".pdf": "PDFs",
+    ".docx": "Documents",
+    ".doc": "Documents",
+    ".txt": "Documents",
+    ".jpg": "Images",
+    ".jpeg": "Images",
+    ".png": "Images",
+    ".gif": "Images",
+    ".mp3": "Music",
+    ".wav": "Music",
+    ".mp4": "Videos",
+    ".mov": "Videos",
+    ".zip": "Archives",
+    ".exe": "Programs",
+    ".py": "Python Scripts"
+}
+
+def create_mock_files(directory):
+    """Creates some dummy files in the target directory for testing purposes."""
+    if not os.path.exists(directory):
+        os.makedirs(directory)
+    print(f"Creating mock files in '{directory}' for demonstration...")
+    mock_files = [
+        "report.docx", "notes.txt", "vacation_photo.jpg", "logo.png",
+        "invoice.pdf", "archive.zip", "installer.exe", "data_script.py"
+    ]
+    for filename in mock_files:
+        with open(os.path.join(directory, filename), 'w') as f:
+            f.write("This is a mock file.")
+    print("Mock files created successfully.\n")
+
+
+def organize_directory(path):
+    """
+    Scans the target directory and organizes files into subfolders
+    based on their extension.
+    """
+    print(f"Scanning directory: {path}\n")
+
+    # Iterate over every file and folder in the target directory.
+    for filename in os.listdir(path):
+        # Construct the full path of the item.
+        file_path = os.path.join(path, filename)
+
+        # Skip directories to avoid trying to move them.
+        if os.path.isdir(file_path):
+            continue
+
+        # Get the file extension (e.g., '.pdf', '.txt').
+        file_extension = os.path.splitext(filename)[1].lower()
+
+        # Check if the extension is in our mapping.
+        # If not, we'll move it to a generic 'Other' folder.
+        destination_folder_name = FILE_TYPE_MAPPINGS.get(file_extension, "Other")
+        destination_path = os.path.join(path, destination_folder_name)
+
+        # Create the destination folder if it doesn't exist.
+        if not os.path.exists(destination_path):
+            os.makedirs(destination_path)
+            print(f"Created new folder: {destination_folder_name}")
+
+        # Move the file into its new folder.
+        shutil.move(file_path, os.path.join(destination_path, filename))
+        print(f"Moved '{filename}' to '{destination_folder_name}'")
+
+
+if __name__ == "__main__":
+    # This block runs when the script is executed directly.
+    print("--- Automated File Organizer ---")
+
+    # Create dummy files for the demonstration.
+    create_mock_files(TARGET_DIRECTORY)
+
+    # Run the main organization logic.
+    organize_directory(TARGET_DIRECTORY)
+
+    print("\nOrganization complete!")
